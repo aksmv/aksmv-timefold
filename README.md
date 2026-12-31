@@ -1,6 +1,10 @@
 # Timefold
 
-Local browser session replay for debugging. Apache-2.0 • experimental v0.3.0
+**Replay a browser session locally and see what changed between two HTTP requests.**
+
+[Latest release](https://github.com/aksmv/aksmv-timefold/releases/latest) · [Starter issue](https://github.com/aksmv/aksmv-timefold/issues/1) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
+
+Experimental. Use synthetic data only. The local collector stores page content on disk.
 
 See a simulated checkout return HTTP 504, then 409 on retry. Click a request to inspect
 the page when the response arrived. Jump to the next marker to see what the user saw.
@@ -9,7 +13,16 @@ the page when the response arrived. Jump to the next marker to see what the user
 
 ## Reproduce a duplicate order
 
-Use Node 22 or newer. Run `npm ci` and `npm start`, then visit http://127.0.0.1:4137.
+With Git and Node 22+ installed, run
+
+```sh
+git clone https://github.com/aksmv/aksmv-timefold.git
+cd aksmv-timefold
+npm ci
+npm start
+```
+
+Open http://127.0.0.1:4137 in your browser.
 Choose **Record demo**, place an order, wait for the simulated timeout and retry.
 After the duplicate appears, choose **Finish & replay**. Jump to an event,
 drag the slider or play at 0.5×, 1× or 2×. Reload to revisit saved recordings.
