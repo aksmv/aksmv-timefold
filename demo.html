@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width"
+/><title>Checkout lab</title>
+<style>
+  body {
+    margin: 0;
+    background: #f3efe6;
+    color: #28291f;
+    font: 16px Arial;
+  }
+  main {
+    max-width: 390px;
+    margin: 6vh auto;
+    padding: 28px;
+  }
+  header,
+  p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header {
+    padding: 12px 4%;
+    background: #202122;
+    color: white;
+  }
+  button,
+  input {
+    font: inherit;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0;
+  }
+  main button {
+    background: #253c32;
+    color: white;
+    width: 100%;
+  }
+  button:disabled {
+    opacity: 0.6;
+  }
+  h1 {
+    font: 42px Georgia;
+  }
+  article {
+    background: white;
+    padding: 24px;
+    border-radius: 16px;
+  }
+  strong {
+    color: #b5462a;
+    display: block;
+    margin: 16px 0;
+  }
+</style>
+<header data-private>
+  🔴 Recording demo <button id="save">Finish & replay →</button>
+</header>
+<main>
+  <small>NORTH / STUDIO</small>
+  <h1>Checkout</h1>
+  <article>
+    <p>Field notebook × 1 <b>$24.00</b></p>
+    <hr />
+    <p>Total <b>$24.00</b></p>
+    <label
+      >Delivery note<input placeholder="Optional · masked in replay"
+    /></label>
+    <strong id="message" role="status"></strong
+    ><button id="pay">Place order</button>
+  </article>
+  <p>Simulation only. Try placing an order, then retry after the timeout.</p>
+</main>
+<script src="/rr.js"></script>
+<script type="module">
+  import { start } from "/sdk.js";
+  const session = start();
+  let orders = 0;
+  pay.onclick = async () => {
+    session.mark(orders ? "Retry clicked" : "Order submitted");
+    orders++;
+    pay.disabled = true;
+    message.textContent = "Processing…";
+    save.disabled = true;
+    try {
+      const response = await session.fetch("Checkout", "/checkout", {
+        method: "POST",
+        headers: { "X-Demo-Retry": orders > 1 ? "yes" : "no" },
+      });
+      message.textContent = await response.json();
+    } catch {
+      message.textContent = "Request failed";
+    }
+    save.disabled = false;
+    queueMicrotask(() => session.mark(message.textContent));
+    pay.textContent = orders === 1 ? "Retry" : "Order blocked";
+    pay.disabled = orders > 1;
+  };
+  save.onclick = async () => {
+    save.disabled = true;
+    try {
+      location.assign("/#" + (await session.save()));
+    } catch (error) {
+      save.disabled = false;
+      save.textContent = "Retry save · " + error.message;
+    }
+  };
+</script>

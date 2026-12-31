@@ -1,0 +1,8 @@
+*
+!package*.json
+!server.js
+!trace.js
+!sdk.js
+!player.js
+!index.html
+!demo.html

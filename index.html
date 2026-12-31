@@ -1,0 +1,201 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width"
+/><title>Timefold · Sessions</title>
+<link rel="stylesheet" href="/rr.css" />
+<style>
+  details {
+    font: 13px monospace;
+    color: #a4f1ca;
+  }
+  summary {
+    cursor: pointer;
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: white;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #101215;
+    color: #eff2f7;
+    font: 15px system-ui;
+  }
+  header,
+  footer,
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  header {
+    padding: 18px 5%;
+    border-bottom: 1px solid #323539;
+    font-size: 21px;
+  }
+  i {
+    color: #acf6cd;
+  }
+  a,
+  button,
+  select {
+    color: inherit;
+    background: #25292e;
+    border: 1px solid #363b40;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font: 14px system-ui;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  a {
+    background: #a4f1ca;
+    color: #11291e;
+    font-weight: 650;
+  }
+  header a,
+  nav button {
+    margin-left: auto;
+  }
+  main {
+    width: 90%;
+    margin: 4vh auto;
+  }
+  section {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 18px;
+    margin-top: 20px;
+  }
+  article,
+  aside {
+    border: 1px solid #34383e;
+    border-radius: 14px;
+    background: #191c20;
+    overflow: hidden;
+  }
+  #stage {
+    height: 57vh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #090b0e;
+  }
+  footer,
+  aside {
+    padding: 16px;
+  }
+  input {
+    accent-color: #a4f1ca;
+    min-width: 30px;
+    flex: 1;
+  }
+  small,
+  time {
+    color: #a3adb9;
+    font: 12px monospace;
+  }
+  aside {
+    max-height: calc(57vh + 76px);
+    overflow: auto;
+  }
+  .network {
+    background: #142830;
+    border-color: #31505e;
+    color: #91dcff;
+  }
+  .network span {
+    display: block;
+    font: 13px monospace;
+    margin-top: 6px;
+  }
+  .error {
+    color: #ffad95;
+  }
+  .ok {
+    color: #a4f1ca;
+  }
+  aside button {
+    display: block;
+    text-align: left;
+    width: 100%;
+    margin: 10px 0;
+  }
+  button:hover,
+  button.active {
+    border-color: #a4f1ca;
+  }
+  #empty {
+    text-align: center;
+    padding: 14vh 0;
+  }
+  p {
+    color: #acb6c1;
+    margin-bottom: 36px;
+  }
+  h1 {
+    font-size: clamp(28px, 4vw, 54px);
+    letter-spacing: -0.04em;
+  }
+  select {
+    max-width: 55%;
+  }
+  @media (max-width: 840px) {
+    section {
+      grid-template-columns: 100%;
+    }
+    footer,
+    nav {
+      flex-wrap: wrap;
+    }
+    #stage {
+      height: 46vh;
+    }
+  }
+</style>
+<header>
+  <b><i>◀◀</i> Timefold</b><small>LOCAL</small
+  ><a href="/demo">＋ Record demo</a>
+</header>
+<main id="empty" hidden>
+  <small>01 / CHECKOUT LAB</small>
+  <h1>Catch the duplicate order.</h1>
+  <p>
+    Place an order, retry after the timeout, then finish recording to inspect
+    each step.
+  </p>
+  <a href="/demo">Start recording →</a>
+</main>
+<main id="studio" hidden>
+  <nav>
+    <b>Sessions</b
+    ><select id="sessions" aria-label="Sessions"></select
+    ><button id="removeBtn">Delete</button>
+  </nav>
+  <section>
+    <article>
+      <div id="stage"></div>
+      <footer>
+        <button id="play">Play</button
+        ><input
+          id="seek"
+          aria-label="Position"
+          type="range"
+          min="0"
+          value="0"
+        /><time id="clock"></time><button id="speed">1×</button>
+      </footer>
+    </article>
+    <aside>
+      <small id="count"></small>
+      <h3>Events &amp; requests</h3>
+      <div id="steps"></div>
+    </aside>
+  </section>
+</main>
+<script src="/rr.js"></script>
+<script type="module" src="/player.js"></script>

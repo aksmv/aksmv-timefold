@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width"
+  /><title>Timefold · Local guide</title>
+  <style>
+    body {
+      background: #101215;
+      color: #edf1f4;
+      font: 18px/1.6 system-ui;
+      margin: 5% auto;
+      padding: 0 5%;
+      max-width: 920px;
+    }
+    b,
+    code,
+    h2 {
+      color: #a4f1ca;
+    }
+    img {
+      width: 100%;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 60px);
+      line-height: 1.1;
+    }
+    pre {
+      padding: 20px;
+      background: #23282c;
+      overflow: auto;
+    }
+  </style>
+  <b>◀◀ Timefold / v0.2</b>
+  <h1>What happened after the timeout?</h1>
+  <p>
+    Run the checkout demo locally with Node 22 or newer. Use fake data only.
+    Recordings include page content and remain on disk until deleted.
+  </p>
+  <pre><code>npm ci
+npm start</code></pre>
+  <p>
+    Visit http://127.0.0.1:4137 and choose Record demo. Place an order, wait for
+    the timeout, retry and select Finish &amp; replay.
+  </p>
+  <img
+    src="demo.gif"
+    alt="The timeline shows HTTP 504 followed by HTTP 409 after a retry."
+  />
+  <h2>Read the timeline</h2>
+  <p>
+    Select the blue 504 row to inspect the page when the response arrived. The
+    next marker shows the error message. The retry returns 409 because the demo
+    simulates an order that succeeded despite the timeout. Replay reconstructs
+    the browser view without resubmitting the order.
+  </p>
+  <h2>Instrument your own test page</h2>
+  <p>
+    Replace demo.html in the source tree. Load rr.js and import start from
+    /sdk.js. Call start() once and use the returned session to record requests
+    and save.
+  </p>
+  <pre><code>const session = start()
+await session.fetch("Catalog", "/api/items")
+session.mark("Catalog response received")
+await session.save()</code></pre>
+  <p>
+    Only wrapped requests appear. Keep labels free of personal data. Block
+    sensitive subtrees with data-private and inspect saved files before sharing.
+  </p>
+</html>

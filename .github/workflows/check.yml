@@ -1,0 +1,41 @@
+name: Verify and package
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          node server.js &
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4137/sessions
+          CHROMIUM="" python smoke.py
+      - run: npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk
+          path: '*.tgz'
+  release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk
+      - run: gh release create "$GITHUB_REF_NAME" *.tgz --repo "$GITHUB_REPOSITORY" --generate-notes --draft
+        env:
+          GH_TOKEN: ${{ github.token }}
